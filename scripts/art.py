@@ -409,3 +409,74 @@ def swiss_card_codechat(t: dict, x: float, y: float, w: float, h: float) -> str:
                 cells.append(f'<rect x="{_f(cx_i)}" y="{_f(cy_i)}" width="16" height="16" fill="{ink}" fill-opacity=".14"/>')
 
     return f'<g>{prompt}{"".join(cells)}</g>'
+
+
+def bauhaus_binary_1024(t: dict, x: float, y: float, w: float) -> str:
+    """Visual encoding of 2^10 = 1024 (10000000000_2) as an 11-bit Swiss architectural register."""
+    orange = t["orange"]
+    blue = t["blue"]
+    ink = t["ink"]
+    rule = t["rule"]
+    op = t["rule_op"]
+
+    n_bits = 11  # bit 10 (MSB = 1) down to bit 0 (0)
+    gap = 6.0
+    bw = (w - gap * (n_bits - 1)) / n_bits
+    bh = 22.0
+    parts = ["<g>"]
+    for i in range(n_bits):
+        bx = x + i * (bw + gap)
+        if i == 0:
+            # Bit 10 = 1 (2^10 = 1024!) — vibrant Signal Orange active register block
+            parts.append(
+                f'<rect x="{_f(bx)}" y="{_f(y)}" width="{_f(bw)}" height="{_f(bh)}" fill="{orange}"/>'
+                f'<rect x="{_f(bx + bw / 2 - 2)}" y="{_f(y + 5)}" width="4" height="{_f(bh - 10)}" fill="#FFFFFF"/>'
+            )
+        else:
+            # Bits 9..0 = 0 — crisp hollow Bauhaus register cells with subtle diagonal/dot center
+            parts.append(
+                f'<rect x="{_f(bx)}" y="{_f(y)}" width="{_f(bw)}" height="{_f(bh)}" '
+                f'stroke="{rule}" stroke-opacity="{op * 1.9:.2f}" stroke-width="1.2" fill="none"/>'
+                f'<circle cx="{_f(bx + bw / 2)}" cy="{_f(y + bh / 2)}" r="2" fill="{blue if i == 10 else ink}" fill-opacity="{".85" if i == 10 else ".24"}"/>'
+            )
+    parts.append("</g>")
+    return "".join(parts)
+
+
+def bauhaus_principle_icon(kind: str, t: dict, x: float, y: float) -> str:
+    """Miniature crisp 40x40 Constructivist emblem for each 'How I Build' principle."""
+    orange = t["orange"]
+    blue = t["blue"]
+    ink = t["ink"]
+    bg = t["bg"]
+
+    if kind == "local":
+        # Concentric local-first vault: Signal Orange data core protected inside nested squares
+        return (
+            f'<g>'
+            f'<rect x="{_f(x)}" y="{_f(y)}" width="38" height="38" stroke="{ink}" stroke-width="2"/>'
+            f'<rect x="{_f(x + 7)}" y="{_f(y + 7)}" width="24" height="24" stroke="{ink}" stroke-opacity=".42" stroke-width="1.4"/>'
+            f'<rect x="{_f(x + 13)}" y="{_f(y + 13)}" width="12" height="12" fill="{orange}"/>'
+            f'</g>'
+        )
+    if kind == "optics":
+        # Real glass refraction prism: offset overlapping Klein Blue + Ink planes with Orange caustic cut
+        return (
+            f'<g>'
+            f'<rect x="{_f(x)}" y="{_f(y + 8)}" width="24" height="30" fill="{blue}"/>'
+            f'<rect x="{_f(x + 13)}" y="{_f(y)}" width="25" height="30" fill="{bg}" stroke="{ink}" stroke-width="2"/>'
+            f'<rect x="{_f(x + 13)}" y="{_f(y + 8)}" width="11" height="22" fill="{orange}"/>'
+            f'</g>'
+        )
+    # verify: Bauhaus 3x3 experimental grid with optimal diagonal verification vector
+    return (
+        f'<g>'
+        f'<rect x="{_f(x)}" y="{_f(y)}" width="38" height="38" stroke="{ink}" stroke-opacity=".35" stroke-width="1.2"/>'
+        f'<line x1="{_f(x + 19)}" y1="{_f(y)}" x2="{_f(x + 19)}" y2="{_f(y + 38)}" stroke="{ink}" stroke-opacity=".28"/>'
+        f'<line x1="{_f(x)}" y1="{_f(y + 19)}" x2="{_f(x + 38)}" y2="{_f(y + 19)}" stroke="{ink}" stroke-opacity=".28"/>'
+        f'<path d="M{_f(x + 6)} {_f(y + 32)} L{_f(x + 19)} {_f(y + 19)} L{_f(x + 32)} {_f(y + 6)}" stroke="{blue}" stroke-width="2.6" fill="none"/>'
+        f'<rect x="{_f(x + 2)}" y="{_f(y + 28)}" width="8" height="8" fill="{ink}"/>'
+        f'<rect x="{_f(x + 28)}" y="{_f(y + 2)}" width="8" height="8" fill="{orange}"/>'
+        f'</g>'
+    )
+

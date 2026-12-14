@@ -21,7 +21,7 @@ TARGETS = [
     (460, FONTS / "CJKSansSub.ttf"),
 ]
 
-EXTRA_CHARS = "花月工坊本地优先·—─，。：；！？「」『』（）《》【】、一二三四五六七八九十〇零"
+EXTRA_CHARS = "本地优先关于我技术栈·—─，。：；！？「」『』（）《》【】、一二三四五六七八九十〇零"
 
 
 def collect_chars() -> str:

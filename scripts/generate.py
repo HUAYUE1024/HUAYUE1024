@@ -22,6 +22,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from art import (
+    bauhaus_binary_1024,
+    bauhaus_principle_icon,
     reg_cross,
     swiss_card_codechat,
     swiss_card_controller,
@@ -94,11 +96,45 @@ THEMES = {
 }
 
 # ───────────────────────────────────────────────────────────── content
-STACK_ROWS = [
-    ("LANG", "orange", "Python · JavaScript · C#", "Shell · HTML / CSS · SQL"),
-    ("SYS", "blue", "Electron · .NET / Win32", "FastAPI · Flask · Node.js"),
-    ("AI", "ink", "MCP · Local RAG · Agents", "Voice HCI · SQLite · Planning"),
-    ("OPS", "orange", "Docker · Linux · Git", "GitHub Actions · REST APIs"),
+ABOUT_SPECS = [
+    ("WHO", "Student Developer", "学生开发者"),
+    ("BELIEF", "Your data, your machine, your model.", ""),
+    ("FOCUS", "Local AI · Real Optics · Spatial HCI", ""),
+    ("OPEN TO", "Collabs · Issues · PRs · Wild ideas", ""),
+]
+
+PRINCIPLES = [
+    (
+        "01",
+        "local",
+        "LOCAL-FIRST",
+        "Zero cloud tax.",
+        "数据留在自己电脑上，",
+        "本地 MCP、SQLite 与离线 RAG。",
+    ),
+    (
+        "02",
+        "optics",
+        "REAL OPTICS",
+        "Glass, not a blur.",
+        "把桌面与交互做到极致：",
+        "真背景折射灵动岛与手柄声控。",
+    ),
+    (
+        "03",
+        "verify",
+        "BUILD & PROVE",
+        "Code & verify.",
+        "从原生 C# 探针到规划仿真，",
+        "用可复现工程验证每个想法。",
+    ),
+]
+
+STACK_DOMAINS = [
+    ("01 / LANGUAGES", "orange", ["Python", "JavaScript", "C#", "HTML/CSS", "Shell", "SQL"]),
+    ("02 / DESKTOP & WEB", "blue", ["Electron", ".NET/Win32", "FastAPI", "Flask", "Node.js", "SQLite"]),
+    ("03 / AI & SYSTEMS", "ink", ["MCP", "Local RAG", "Agents", "Voice HCI", "VoI Planning"]),
+    ("04 / TOOLING", "orange", ["Docker", "Linux", "Git", "GH Actions", "VS Code"]),
 ]
 
 ARCHIVE_ROWS = [
@@ -175,37 +211,34 @@ def tag_box(label_s: str, x: float, y: float, fill: str, stroke: str, stroke_op:
     return box + p, bw
 
 
-# ───────────────────────────────────────────────────────────── BAND 01: SWISS EXHIBITION TICKER
+# ───────────────────────────────────────────────────────────── BAND 01: IDENTITY MASTHEAD BAR
 def ticker(t: dict) -> str:
     W, H = 1200, 50
     b = [frame(W, H, t["bg"], t["rule"], t["border_op"], 1.5)]
 
     # Left solid International Signal Orange identity block
-    b.append(f'<rect x="0" y="0" width="218" height="{H}" fill="{t["orange"]}"/>')
-    id_txt, _ = text(MONO_B, "HUAYUE / 1024", 14, 109, 30.5, anchor="middle", tracking=0.14, fill="#FFFFFF")
+    b.append(f'<rect x="0" y="0" width="210" height="{H}" fill="{t["orange"]}"/>')
+    id_txt, _ = text(MONO_B, "HUAYUE1024", 14.5, 105, 30.5, anchor="middle", tracking=0.14, fill="#FFFFFF")
     b.append(id_txt)
 
-    # Ruled Swiss masthead columns
+    # Ruled authentic personal metadata columns
     cols = [
-        (218, 456, "EXHIBITION · MMXXVI", False),
-        (456, 738, "LOCAL-FIRST COMPUTING", False),
-        (738, 978, "花月工坊 · BEIJING", True),
+        (210, 524, "$ LOCAL-FIRST > CLOUD-FIRST", t["ink"]),
+        (524, 822, "MCP · RAG · DESKTOP · RESEARCH", t["muted"]),
+        (822, 976, "UTC+8 · CN", t["blue"]),
     ]
-    for x0, x1, txt_s, is_cjk in cols:
+    for x0, x1, txt_s, col in cols:
         b.append(vrule(x1, 0, H, t["rule"], t["rule_op"], 1.2))
         cx = (x0 + x1) / 2
-        if is_cjk:
-            p, _ = mixed_text(MONO_B, CJK_B, txt_s, 12.5, cx, 30.5, anchor="middle", tracking=0.10, fill=t["ink"])
-        else:
-            p, _ = text(MONO_B, txt_s, 12, cx, 30, anchor="middle", tracking=0.12, fill=t["muted"])
+        p, _ = text(MONO_B, txt_s, 11.8, cx, 30, anchor="middle", tracking=0.11, fill=col)
         b.append(p)
 
     # Far right live collaboration beacon
     dot = (
-        f'<rect x="1008" y="20.5" width="9" height="9" fill="{t["orange"]}">'
+        f'<rect x="1002" y="20.5" width="9" height="9" fill="{t["orange"]}">'
         f'<animate attributeName="opacity" values="1;0.25;1" dur="2.2s" repeatCount="indefinite"/></rect>'
     )
-    st, _ = text(MONO_B, "OPEN FOR COLLAB", 12, 1176, 30, anchor="end", tracking=0.12, fill=t["ink"])
+    st, _ = text(MONO_B, "OPEN TO WILD IDEAS", 11.5, 1178, 30, anchor="end", tracking=0.10, fill=t["ink"])
     b += [dot, st]
     return svg(W, H, b)
 
@@ -273,51 +306,139 @@ def hero_poster(t: dict) -> str:
     return svg(W, H, b)
 
 
-# ───────────────────────────────────────────────────────────── BAND 05A: SPREAD IV LEFT STACK SCHEDULE
+# ───────────────────────────────────────────────────────────── BAND 03A: ABOUT ME SPEC CARD (36.9%)
+def about_spec(t: dict) -> str:
+    """Swiss Hardware Spec Dossier for HUAYUE1024 + Binary 2^10 = 1024 Register (444 x 316)."""
+    W, H = 444, 316
+    b = [frame(W, H, t["card_bg"], t["rule"], t["border_op"], 1.5)]
+
+    # Top solid Klein Blue header bar (h=44)
+    b.append(f'<rect x="0" y="0" width="{W}" height="44" fill="{t["blue"]}"/>')
+    hl, _ = text(MONO_B, "ABOUT / HUAYUE1024", 12, 22, 27, tracking=0.14, fill="#FFFFFF")
+    hr, _ = text(CJK_B, "关于我", 13, W - 22, 27.5, anchor="end", tracking=0.10, fill="#FFFFFF")
+    b += [hl, hr]
+
+    # 4 crisp Dieter-Rams key-value specification rows (y=44..228, h=46px each)
+    row_h = 46
+    key_x = 106
+    for i, (k, en, zh) in enumerate(ABOUT_SPECS):
+        ry = 44 + i * row_h
+        if i:
+            b.append(hrule(0, W, ry, t["rule"], t["rule_op"], 1.0))
+        b.append(vrule(key_x, ry, ry + row_h, t["rule"], t["rule_op"] * 0.85, 1.0))
+
+        mid_y = ry + 28
+        kl, _ = text(MONO_B, k, 10.8, 22, mid_y, tracking=0.12, fill=t["faint"])
+        if zh:
+            val, _ = mixed_text(SEMI, CJK, f"{en}  ·  {zh}", 14, key_x + 16, mid_y, max_w=W - key_x - 32, fill=t["ink"])
+        else:
+            val, _ = text(SEMI if i == 1 else BODY, en, 14, key_x + 16, mid_y, max_w=W - key_x - 32, fill=t["ink"] if i == 1 else t["muted"])
+        b.append(kl + val)
+
+    # Bottom Signature Strip: Bauhaus Binary 1024 Register (10000000000_2 = 2^10)
+    by = 228
+    b.append(hrule(0, W, by, t["rule"], 0.85, 2.0))
+    bl, _ = text(MONO_B, "BINARY ID · 10000000000₂", 10.5, 22, by + 25, tracking=0.10, fill=t["muted"])
+    br, _ = text(MONO_B, "2¹⁰ = 1024", 10.5, W - 22, by + 25, anchor="end", tracking=0.10, fill=t["orange"])
+    bits = bauhaus_binary_1024(t, 22, by + 39, W - 44)
+    # Bit position micro-indices under MSB (10) and LSB (0)
+    b10, _ = text(MONO, "BIT 10", 9, 22, by + 76, tracking=0.06, fill=t["orange"])
+    b0, _ = text(MONO, "BIT 0", 9, W - 22, by + 76, anchor="end", tracking=0.06, fill=t["faint"])
+    b += [bl, br, bits, b10, b0]
+    return svg(W, H, b)
+
+
+# ───────────────────────────────────────────────────────────── BAND 03B: HOW I BUILD — 3 PRINCIPLES (61.5%)
+def about_mindset(t: dict) -> str:
+    """3-Column Swiss Bauhaus Engineering Principles Plate (740 x 316)."""
+    W, H = 740, 316
+    b = [frame(W, H, t["bg"], t["rule"], t["border_op"], 1.5)]
+
+    # Header strip (h=44)
+    hl, _ = text(MONO_B, "HOW I BUILD", 12, 26, 27, tracking=0.14, fill=t["ink"])
+    hzh, _ = text(CJK_B, "关于我的三个执念", 13, 152, 27.5, tracking=0.08, fill=t["muted"])
+    hr, _ = text(MONO_B, "LOCAL-FIRST ENGINEERING", 11, W - 26, 27, anchor="end", tracking=0.12, fill=t["faint"])
+    b += [hl, hzh, hr, hrule(0, W, 44, t["rule"], 0.85, 2.0)]
+
+    col_w = W / 3.0
+    for i, (num, kind, tag_s, headline, zh1, zh2) in enumerate(PRINCIPLES):
+        x0 = i * col_w
+        if i:
+            b.append(vrule(x0, 44, H, t["rule"], t["rule_op"] * 1.15, 1.0))
+
+        px = x0 + 24
+        cw = col_w - 44
+        # Top row inside column: Bauhaus geometric emblem + crisp index number
+        ico = bauhaus_principle_icon(kind, t, px, 68)
+        nt, _ = text(MONO_B, num, 22, x0 + col_w - 22, 92, anchor="end", tracking=-0.02, fill=t["faint"])
+
+        # Domain pill tag + bold headline + 2-line Chinese craft philosophy
+        col_accent = t["orange"] if i == 0 else t["blue"] if i == 1 else t["ink"]
+        sq = f'<rect x="{px:.1f}" y="132" width="7" height="7" fill="{col_accent}"/>'
+        tg, _ = text(MONO_B, tag_s, 11, px + 14, 139.5, tracking=0.12, fill=col_accent)
+        hd, _ = text(BLACK, headline, 21, px, 178, tracking=-0.035, max_w=cw, fill=t["ink"])
+
+        b.append(hrule(px, x0 + col_w - 24, 198, t["rule"], t["rule_op"] * 0.85, 1.0))
+        z1, _ = mixed_text(SEMI, CJK, zh1, 13.5, px, 228, max_w=cw, tracking=0.02, fill=t["muted"])
+        z2, _ = mixed_text(SEMI, CJK, zh2, 13.5, px, 254, max_w=cw, tracking=0.02, fill=t["muted"])
+
+        # Subtle bottom progress/weight bar motif
+        bar_w = 54 if i == 0 else 42 if i == 1 else 36
+        bar = f'<rect x="{px:.1f}" y="286" width="{bar_w}" height="4" fill="{col_accent}"/>'
+        b.append(ico + nt + sq + tg + hd + z1 + z2 + bar)
+
+    return svg(W, H, b)
+
+
+# ───────────────────────────────────────────────────────────── BAND 06A: FULL TACTILE TECH STACK PLATE (36.9%)
 def stack_schedule(t: dict) -> str:
-    """Swiss Railway-Timetable Stack Spec + Solid Klein Blue Architectural Manifesto Block."""
+    """Comprehensive 22-Item Bauhaus Keycap Tech Stack + Klein Blue Motto Block (444 x 446)."""
     W, H = 444, 446
     b = [frame(W, H, t["card_bg"], t["rule"], t["border_op"], 1.5)]
 
-    # Top header strip (h=52)
-    h_en, _ = text(MONO_B, "03 / INSTRUMENTS", 12, 24, 32, tracking=0.14, fill=t["ink"])
-    h_zh, _ = text(CJK_B, "技术图谱", 13.5, W - 24, 32.5, anchor="end", tracking=0.10, fill=t["muted"])
-    b += [h_en, h_zh, hrule(0, W, 52, t["rule"], 0.85, 2.0)]
+    # Top header strip (h=48)
+    h_en, _ = text(MONO_B, "TECH STACK", 12.5, 22, 29.5, tracking=0.14, fill=t["ink"])
+    h_zh, _ = text(CJK_B, "我的技术栈", 13.5, W - 22, 30, anchor="end", tracking=0.10, fill=t["muted"])
+    b += [h_en, h_zh, hrule(0, W, 48, t["rule"], 0.85, 2.0)]
 
-    # 4 Swiss ruled timetable rows (y=52..332, h=70px each)
-    for i, (code, col_k, line1, line2) in enumerate(STACK_ROWS):
-        y0 = 52 + i * 70
+    # 4 dense, crisp architectural keycap rows (y=48..360, h=78px each)
+    row_h = 78
+    for i, (hdr_s, col_k, items) in enumerate(STACK_DOMAINS):
+        y0 = 48 + i * row_h
         if i:
-            b.append(hrule(0, W, y0, t["rule"], t["rule_op"] * 1.15, 1.0))
-        b.append(vrule(114, y0, y0 + 70, t["rule"], t["rule_op"], 1.0))
+            b.append(hrule(0, W, y0, t["rule"], t["rule_op"], 1.0))
 
-        sq = f'<rect x="24" y="{y0 + 29}" width="10" height="10" fill="{t[col_k]}"/>'
-        cd, _ = text(MONO_B, code, 13, 44, y0 + 39, tracking=0.12, fill=t["ink"])
-        l1, _ = text(SEMI, line1, 15.5, 132, y0 + 30, tracking=-0.01, max_w=W - 152, fill=t["ink"])
-        l2, _ = text(MONO, line2, 12.2, 132, y0 + 53, tracking=0.02, max_w=W - 152, fill=t["muted"])
-        b.append(sq + cd + l1 + l2)
+        accent = t[col_k]
+        sq = f'<rect x="20" y="{y0 + 14}" width="7" height="7" fill="{accent}"/>'
+        hdr, _ = text(MONO_B, hdr_s, 10.5, 34, y0 + 21.5, tracking=0.12, fill=t["faint"])
+        b.append(sq + hdr)
 
-    # Bottom Full-Bleed Solid Klein Blue Architectural Manifesto Block (y=332..446)
-    by = 332
+        # Tactile chunky 0px Swiss square keycaps cleanly centered in each shelf
+        px, py = 20.0, y0 + 34.0
+        kh = 28.0
+        for item in items:
+            _, tw = text(MONO_B, item, 10.8, 0, 0, tracking=0.02)
+            kw = tw + 15.0
+            if px + kw > W - 18:
+                px = 20.0
+                py += kh + 5.0
+            kbox = (
+                f'<rect x="{px:.1f}" y="{py:.1f}" width="{kw:.1f}" height="{kh:.1f}" '
+                f'fill="{t["bg"]}" stroke="{t["rule"]}" stroke-opacity="{t["rule_op"] * 1.55:.2f}" stroke-width="1"/>'
+            )
+            kt, _ = text(MONO_B, item, 10.8, px + 7.5, py + 18.0, tracking=0.02, fill=t["ink"])
+            b.append(kbox + kt)
+            px += kw + 5.5
+
+    # Bottom Full-Bleed Solid Klein Blue Signature Block (y=360..446)
+    by = 360
     b.append(f'<rect x="0" y="{by}" width="{W}" height="{H - by}" fill="{t["blue"]}"/>')
-    # Subtle geometric Swiss cross corner accent inside blue block
-    b.append(f'<rect x="{W - 34}" y="{by + 16}" width="16" height="4" fill="{t["orange"]}"/>')
-    b.append(f'<rect x="{W - 28}" y="{by + 10}" width="4" height="16" fill="{t["orange"]}"/>')
+    b.append(f'<rect x="{W - 32}" y="{by + 16}" width="14" height="3.5" fill="{t["orange"]}"/>')
+    b.append(f'<rect x="{W - 26.8}" y="{by + 10.8}" width="3.5" height="14" fill="{t["orange"]}"/>')
 
-    ml1, _ = text(BLACK, "ZERO CLOUD", 30, 24, by + 42, tracking=-0.04, fill="#FFFFFF")
-    ml2, _ = text(BLACK, "LOCK-IN.", 30, 24, by + 72, tracking=-0.04, fill="#FFFFFF")
-    mzh, _ = mixed_text(
-        MONO_B,
-        CJK_B,
-        "你的数据 · 你的算力 · 你的机器",
-        13,
-        24,
-        by + 98,
-        tracking=0.06,
-        fill="#FFFFFF",
-        opacity="0.88",
-    )
-    b += [ml1, ml2, mzh]
+    cmd, _ = text(MONO_B, "$ local-first > cloud-first", 17.5, 22, by + 40, tracking=-0.01, fill="#FFFFFF")
+    sub, _ = text(MONO, "YOUR DATA · YOUR MACHINE · YOUR MODEL", 10.5, 22, by + 66, tracking=0.10, fill="#FFFFFF", opacity="0.82")
+    b += [cmd, sub]
     return svg(W, H, b)
 
 
@@ -370,10 +491,10 @@ def archive_footer(t: dict) -> str:
 
     # Left: Giant bold HUAYUE1024
     brand, bw = text(BLACK, "HUAYUE1024", 44, 28, fy + 56, tracking=-0.045, fill=t["ink"])
-    # Middle: Statement
+    # Middle: Authentic developer sign-off (zero cheesy studio names!)
     b.append(vrule(374, fy, H, t["rule"], t["rule_op"] * 1.3, 1.2))
-    st1, _ = text(BOLD, "LOCAL-FIRST, ALWAYS.", 16, 404, fy + 38, tracking=0.04, fill=t["ink"])
-    st2, _ = mixed_text(MONO, CJK, "花月工坊 · GITHUB.COM/HUAYUE1024 · MMXXVI", 12, 404, fy + 62, tracking=0.08, fill=t["muted"])
+    st1, _ = text(MONO_B, "$ exit 0  ·  local-first, always.", 16, 404, fy + 38, tracking=0.02, fill=t["ink"])
+    st2, _ = text(MONO, "GITHUB.COM/HUAYUE1024  ·  OPEN TO COLLABS, PRS & WILD IDEAS", 11, 404, fy + 62, tracking=0.08, fill=t["muted"])
 
     # Far Right: Full-bleed solid Signal Orange CTA block
     cta_x = 936
@@ -780,6 +901,8 @@ def main() -> None:
     if mode == "static":
         write(out, "ticker", ticker)
         write(out, "hero-poster", hero_poster)
+        write(out, "about-spec", about_spec)
+        write(out, "about-mindset", about_mindset)
         write(out, "stack-schedule", stack_schedule)
         write(out, "archive-footer", archive_footer)
     elif mode == "live":

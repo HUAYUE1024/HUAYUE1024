@@ -2,12 +2,16 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/ticker-dark.svg"/>
     <source media="(prefers-color-scheme: light)" srcset="./assets/ticker-light.svg"/>
-    <img width="100%" src="./assets/ticker-dark.svg" alt="HUAYUE / 1024 — Local-First Computing Exhibition"/>
+    <img width="100%" src="./assets/ticker-dark.svg" alt="HUAYUE1024 — $ local-first > cloud-first"/>
   </picture>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/hero-poster-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="./assets/hero-poster-light.svg"/><img width="61.5%" src="./assets/hero-poster-dark.svg" alt="Build Local Minds — HUAYUE1024 Manifesto"/></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/live-tower-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/live-tower-light.svg"/><img width="36.9%" src="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/live-tower-dark.svg" alt="Live GitHub Telemetry & 26-Week Cadence"/></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/hero-poster-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="./assets/hero-poster-light.svg"/><img width="61.5%" src="./assets/hero-poster-dark.svg" alt="Build Local Minds — HUAYUE1024"/></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/live-tower-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/live-tower-light.svg"/><img width="36.9%" src="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/live-tower-dark.svg" alt="Live GitHub Telemetry & 26-Week Cadence"/></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/about-spec-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="./assets/about-spec-light.svg"/><img width="36.9%" src="./assets/about-spec-dark.svg" alt="About HUAYUE1024 & Binary 1024 Register"/></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/about-mindset-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="./assets/about-mindset-light.svg"/><img width="61.5%" src="./assets/about-mindset-dark.svg" alt="How I Build — Local-First, Real Optics & First Principles"/></picture>
 </p>
 
 <p align="center">
@@ -19,7 +23,7 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stack-schedule-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="./assets/stack-schedule-light.svg"/><img width="36.9%" src="./assets/stack-schedule-dark.svg" alt="Instruments & Architecture Stack"/></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/matrix-plate-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/matrix-plate-light.svg"/><img width="61.5%" src="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/matrix-plate-dark.svg" alt="53-Week Bauhaus Contribution Matrix & Language Spectrum"/></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stack-schedule-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="./assets/stack-schedule-light.svg"/><img width="36.9%" src="./assets/stack-schedule-dark.svg" alt="Tech Stack — Languages, Desktop & Web, AI & Systems, Tooling"/></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/matrix-plate-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/matrix-plate-light.svg"/><img width="61.5%" src="https://raw.githubusercontent.com/HUAYUE1024/HUAYUE1024/output/matrix-plate-dark.svg" alt="53-Week Bauhaus Contribution Matrix & Language Spectrum"/></picture>
 </p>
 
 <p align="center">
@@ -27,7 +31,7 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="./assets/archive-footer-dark.svg"/>
       <source media="(prefers-color-scheme: light)" srcset="./assets/archive-footer-light.svg"/>
-      <img width="100%" src="./assets/archive-footer-dark.svg" alt="Research & Archive Index — HUAYUE1024 · Local-First, Always."/>
+      <img width="100%" src="./assets/archive-footer-dark.svg" alt="Extended Archive Index — HUAYUE1024 · $ exit 0 · local-first, always."/>
     </picture>
   </a>
 </p>
