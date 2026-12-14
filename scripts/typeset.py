@@ -1,7 +1,7 @@
-"""Tiny typesetting engine: shape text with HarfBuzz, emit SVG <path>s via fontTools.
+"""Precision vector typesetting engine: shape text with HarfBuzz, emit SVG <path>s via fontTools.
 
-Rendering text as outlines means the README looks identical on every OS —
-no dependency on whatever fonts the viewer happens to have installed.
+Rendering text as pure vector outlines ensures pixel-identical typography across
+macOS, Windows, Linux, iOS, and Android inside GitHub-sanitized <img> SVGs.
 """
 from __future__ import annotations
 
@@ -57,7 +57,9 @@ class Font:
             pen = SVGPathPen(self.glyphs, ntos=_num)
             t = (s, 0, 0, -s, x + (pen_x + p.x_offset) * s, y - p.y_offset * s)
             self.glyphs[self.order[info.codepoint]].draw(TransformPen(pen, t))
-            out.append(pen.getCommands())
+            cmd = pen.getCommands()
+            if cmd:
+                out.append(cmd)
             pen_x += p.x_advance + tracking * self.upm
         return "".join(out)
 
@@ -67,8 +69,22 @@ def font(file: str, **axes: float) -> Font:
     return Font(file, **axes)
 
 
-def text(f: Font, s: str, size: float, x: float, y: float, *, anchor: str = "start",
-         tracking: float = 0, max_w: float | None = None, **attrs) -> tuple[str, float]:
+def _fmt_attrs(attrs: dict) -> str:
+    return " ".join(f'{k.rstrip("_").replace("_", "-")}="{v}"' for k, v in attrs.items())
+
+
+def text(
+    f: Font,
+    s: str,
+    size: float,
+    x: float,
+    y: float,
+    *,
+    anchor: str = "start",
+    tracking: float = 0,
+    max_w: float | None = None,
+    **attrs,
+) -> tuple[str, float]:
     """Return (<path .../>, rendered width). anchor: start | middle | end."""
     w = f.width(s, size, tracking)
     if max_w and w > max_w:
@@ -78,24 +94,75 @@ def text(f: Font, s: str, size: float, x: float, y: float, *, anchor: str = "sta
         x -= w / 2
     elif anchor == "end":
         x -= w
-    a = " ".join(f'{k.rstrip("_").replace("_", "-")}="{v}"' for k, v in attrs.items())
-    return f'<path d="{f.path(s, size, x, y, tracking)}" {a}/>', w
+    return f'<path d="{f.path(s, size, x, y, tracking)}" {_fmt_attrs(attrs)}/>', w
 
 
-_CJK_RE = re.compile(r"([\u2e80-\u9fff\uff00-\uffef]+)")
+# Matches CJK Unified Ideographs, CJK punctuation, fullwidth forms, and middle dot/em-dash runs
+_CJK_RE = re.compile(r"([\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]+)")
 
 
-def mixed_text(latin_f: Font, cjk_f: Font, s: str, size: float, x: float, y: float, *,
-               cjk_scale: float = 0.94, tracking: float = 0.02, **attrs) -> tuple[str, float]:
-    """Shape mixed Latin + CJK text into a single SVG <path>."""
+def _measure_mixed(
+    latin_f: Font,
+    cjk_f: Font,
+    parts: list[str],
+    size: float,
+    cjk_scale: float,
+    tracking: float,
+) -> float:
+    total = 0.0
+    gap = size * 0.06
+    for idx, p in enumerate(parts):
+        is_cjk = bool(_CJK_RE.match(p))
+        f = cjk_f if is_cjk else latin_f
+        sz = size * cjk_scale if is_cjk else size
+        tr = tracking * 1.4 if is_cjk else tracking
+        total += f.width(p, sz, tr)
+        if idx < len(parts) - 1:
+            # Subtle breathing space at Latin <-> CJK script transitions when neither side has whitespace
+            nxt = parts[idx + 1]
+            if not p[-1].isspace() and not nxt[0].isspace():
+                total += gap
+    return total
+
+
+def mixed_text(
+    latin_f: Font,
+    cjk_f: Font,
+    s: str,
+    size: float,
+    x: float,
+    y: float,
+    *,
+    anchor: str = "start",
+    cjk_scale: float = 0.94,
+    tracking: float = 0.02,
+    max_w: float | None = None,
+    **attrs,
+) -> tuple[str, float]:
+    """Shape mixed Latin + CJK text into a single SVG <path> with anchor and max_w support."""
     parts = [p for p in _CJK_RE.split(s) if p]
-    cx, d_parts = x, []
-    for p in parts:
+    if not parts:
+        return "", 0.0
+    w = _measure_mixed(latin_f, cjk_f, parts, size, cjk_scale, tracking)
+    if max_w and w > max_w:
+        size *= max_w / w
+        w = max_w
+    if anchor == "middle":
+        x -= w / 2
+    elif anchor == "end":
+        x -= w
+    cx = x
+    gap = size * 0.06
+    d_parts: list[str] = []
+    for idx, p in enumerate(parts):
         is_cjk = bool(_CJK_RE.match(p))
         f = cjk_f if is_cjk else latin_f
         sz = size * cjk_scale if is_cjk else size
         tr = tracking * 1.4 if is_cjk else tracking
         d_parts.append(f.path(p, sz, cx, y, tr))
-        cx += f.width(p, sz, tr) + (size * 0.04 if len(parts) > 1 else 0)
-    a = " ".join(f'{k.rstrip("_").replace("_", "-")}="{v}"' for k, v in attrs.items())
-    return f'<path d="{"".join(d_parts)}" {a}/>', cx - x
+        cx += f.width(p, sz, tr)
+        if idx < len(parts) - 1:
+            nxt = parts[idx + 1]
+            if not p[-1].isspace() and not nxt[0].isspace():
+                cx += gap
+    return f'<path d="{"".join(d_parts)}" {_fmt_attrs(attrs)}/>', w
