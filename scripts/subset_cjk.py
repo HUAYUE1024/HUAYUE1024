@@ -1,7 +1,7 @@
-"""Build compact static CJK subset fonts from Noto Serif SC & Noto Sans SC.
+"""Build compact static geometric HeiTi CJK subset fonts from Noto Sans SC.
 
-Scans scripts/generate.py for every CJK / fullwidth character so the repository
-ships lightweight (~40-70 KB) fonts with zero missing glyphs in GitHub Actions.
+Instantiates Bold (wght=700) and Medium (wght=460) for Swiss International typography
+and subsets strictly to characters referenced in scripts/generate.py.
 """
 from __future__ import annotations
 
@@ -14,13 +14,14 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent
 FONTS = ROOT / "fonts"
+SRC = Path(r"C:\Windows\Fonts\NotoSansSC-VF.ttf")
 
-SOURCES = [
-    (Path(r"C:\Windows\Fonts\NotoSerifSC-VF.ttf"), 460, FONTS / "CJKSerifSub.ttf"),
-    (Path(r"C:\Windows\Fonts\NotoSansSC-VF.ttf"), 450, FONTS / "CJKSansSub.ttf"),
+TARGETS = [
+    (700, FONTS / "CJKSansBold.ttf"),
+    (460, FONTS / "CJKSansSub.ttf"),
 ]
 
-EXTRA_CHARS = "花月工坊本地优先止于至善·—─，。：；！？「」『』（）《》【】、一二三四五六七八九十〇零"
+EXTRA_CHARS = "花月工坊本地优先·—─，。：；！？「」『』（）《》【】、一二三四五六七八九十〇零"
 
 
 def collect_chars() -> str:
@@ -30,8 +31,8 @@ def collect_chars() -> str:
     return "".join(sorted(chars))
 
 
-def build_subset(src_font: Path, wght: int, dst_font: Path, chars: str) -> None:
-    tt = TTFont(src_font)
+def build_subset(wght: int, dst_font: Path, chars: str) -> None:
+    tt = TTFont(SRC)
     static = instantiateVariableFont(tt, {"wght": wght}, inplace=False)
     opts = Options()
     opts.layout_features = ["kern", "liga", "calt"]
@@ -46,8 +47,8 @@ def build_subset(src_font: Path, wght: int, dst_font: Path, chars: str) -> None:
 
 def main() -> None:
     chars = collect_chars()
-    for src, wght, dst in SOURCES:
-        build_subset(src, wght, dst, chars)
+    for wght, dst in TARGETS:
+        build_subset(wght, dst, chars)
 
 
 if __name__ == "__main__":
